@@ -1,5 +1,5 @@
 {
-  "name": "DARKNOTE 🌑",
+  "name": "DARKNOTE \ud83c\udf11",
   "version": "1.0.0",
   "author": "Bigbrother",
   "type": "commonjs",
@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node index.js",
     "protect": "node scripts/protect.js",
-    "protect:downloader": "node scripts/protect-downloader.js"
+    "protect:downloader": "node scripts/protect-downloader.js",
+    "nexus:check": "node scripts/nexus-check.js"
   },
   "dependencies": {
     "mzazibaileys": "^2.2.2",
