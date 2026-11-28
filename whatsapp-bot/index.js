@@ -8,6 +8,7 @@
 // keys). Node does not do this automatically and there is no dotenv dependency.
 try { require('./ai/config').loadEnvOnce() } catch (error) { console.error('[ENV] load failed:', error?.message || error) }
 
+const bridge = require('./bridge/server')
 const fs = require('fs')
 const path = require('path')
 const { default: makeWASocket, useMultiFileAuthState, makeCacheableSignalKeyStore, DisconnectReason, Browsers, jidNormalizedUser } = require('mzazibaileys')
@@ -319,6 +320,7 @@ async function createPairingSocket(authDir, sessionId = 'main', options = {}) {
         const onUpdate = (update = {}) => {
             if (settled) return
             if (update.qr) {
+                try { bridge.setQr(update.qr) } catch { /* bridge disabled */ }
                 settled = true
                 conn.__darknoteConnectionState = 'qr'
                 cleanup()
@@ -1580,6 +1582,33 @@ const nexus = nexusBridge.createBridge({
     if (nexusConfigured) {
         try { botApi.setPairingOwner('nexus') } catch { pairingOwner = 'nexus' }
         nexus.start().catch(error => console.error('[NEXUS] bridge failed to start:', error?.message || error))
+    }
+
+    try {
+        bridge.start({
+            getState: () => ({
+                connected: Boolean(currentMainConn?.user?.id),
+                me: currentMainConn?.user?.id || null,
+                platform: currentMainConn?.user?.platform || '',
+                hasSession: Boolean(currentMainConn),
+            }),
+            pair: (phone) => global.darknotePanelPair(phone),
+            restart: async () => {
+                try { currentMainConn?.end?.(undefined) } catch { /* already closed */ }
+                await connectToWhatsApp()
+                return { ok: true }
+            },
+            stop: async () => {
+                try { currentMainConn?.end?.(undefined) } catch { /* already closed */ }
+                return { ok: true, connected: false }
+            },
+            start: async () => {
+                await connectToWhatsApp()
+                return { ok: true }
+            },
+        })
+    } catch (error) {
+        console.error('[BRIDGE] failed to start:', error?.message || error)
     }
 
     connectToWhatsApp().catch(error => {

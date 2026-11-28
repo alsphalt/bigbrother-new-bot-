@@ -1,5 +1,5 @@
 {
-  "name": "DARKNOTE \ud83c\udf11",
+  "name": "DARKNOTE 🌑",
   "version": "1.0.0",
   "author": "Bigbrother",
   "type": "commonjs",
@@ -11,25 +11,28 @@
     "nexus:check": "node scripts/nexus-check.js"
   },
   "dependencies": {
-    "mzazibaileys": "^2.2.2",
+    "@distube/ytdl-core": "^4.16.4",
     "@hapi/boom": "^10.0.1",
     "acrcloud": "^1.4.0",
-    "sharp": "0.34.5",
-    "pino": "^8.17.2",
+    "axios": "^1.11.0",
     "chalk": "^4.1.2",
+    "express": "^5.3.0",
+    "fflate": "^0.8.2",
+    "ffmpeg-static": "5.3.0",
     "file-type": "^21.0.0",
     "fluent-ffmpeg": "^2.1.2",
-    "ffmpeg-static": "5.3.0",
-    "node-webpmux": "^3.1.0",
-    "axios": "^1.11.0",
-    "yt-search": "^2.13.1",
-    "@distube/ytdl-core": "^4.16.4",
-    "ytdl-core": "^4.11.5",
     "jimp": "0.16.1",
-    "fflate": "^0.8.2"
+    "mzazibaileys": "^2.2.2",
+    "node-webpmux": "^3.1.0",
+    "pino": "^8.17.2",
+    "sharp": "0.34.5",
+    "socket.io": "^4.8.4",
+    "yt-search": "^2.13.1",
+    "ytdl-core": "^4.11.5"
   },
   "devDependencies": {
-    "javascript-obfuscator": "^4.1.1"
+    "javascript-obfuscator": "^4.1.1",
+    "socket.io-client": "^4.8.4"
   },
   "allowScripts": {
     "level-levels@2.0.16": true,

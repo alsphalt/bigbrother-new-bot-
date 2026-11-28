@@ -47,6 +47,34 @@ pairing request or runs the console panel. It does **not** hold an unpaired
 socket: `Unregistered session closed; waiting for a new pair request.` is the
 expected idle state.
 
+## Control bridge (Express + Socket.IO)
+
+Runs inside the bot process, so it drives the real Baileys socket:
+
+```bash
+curl -s localhost:8787/api/status -H "authorization: Bearer $(cat .bridge-token)"
+curl -s -X POST localhost:8787/api/pair -H "authorization: Bearer $(cat .bridge-token)" \
+     -H 'content-type: application/json' -d '{"phone":"447700900123"}'
+```
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /health` | liveness (no auth) |
+| `GET /api/status` | connected, me, uptime, last QR |
+| `GET /api/logs?limit=100` | tail of the real console |
+| `GET /api/qr` | last QR payload |
+| `POST /api/pair` | `{phone}` → genuine WhatsApp code |
+| `POST /api/start` / `stop` / `restart` | socket lifecycle |
+
+Socket.IO (`/socket.io`, auth `{ token }`) emits `ready`, `status` every 2 s,
+`log` per line and `qr` on each rotation; it also accepts a `pair` event with an
+ack. Bound to `127.0.0.1` unless `BOT_BRIDGE_HOST` says otherwise — put it behind
+TLS and keep the token secret.
+
+The deployed website talks to this bot through the Nexus API/SSE (serverless
+hosting cannot hold a WebSocket); this bridge covers LAN/desktop control and any
+host that can reach the bot directly.
+
 ## Pairing from the website
 
 Set these in `.env` (they are already read by `lib/nexus-bridge.js`):
