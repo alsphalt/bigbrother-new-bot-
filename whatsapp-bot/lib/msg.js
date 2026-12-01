@@ -6,6 +6,7 @@
  */
 const path = require('path')
 const fs = require('fs')
+const waProxy = require('./wa-proxy')
 const { fileTypeFromBuffer } = require('file-type')
 const {
     default: _makeWaSocket,
@@ -167,6 +168,19 @@ function makeWASocket(connectionOptions, options = {}) {
 
     let conn
     try {
+        /*
+         * Proxy support. Applied here, at the single choke point where every
+         * socket in the project is created, so BIGBRO.js, the Telegram sessions
+         * and the pairing flow all inherit it without being touched.
+         *
+         * Only fills in `agent` / `fetchAgent` when the caller did not pass its
+         * own, and does nothing at all when no proxy is configured.
+         */
+        try {
+            Object.assign(socketOptions, waProxy.applyTo(socketOptions))
+        } catch (error) {
+            console.error('[PROXY] socket proxy setup failed:', error?.message || error)
+        }
         conn = _makeWaSocket(socketOptions)
     } catch (error) {
         console.error('[SOCKET] Baileys makeWASocket threw:', error?.stack || error)

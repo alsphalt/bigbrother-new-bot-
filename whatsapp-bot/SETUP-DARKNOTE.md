@@ -119,3 +119,48 @@ uptime and logs.
   session deliberately refuses remote logout so the owner cannot be locked out.
 - The website keeps pending pairing rows even when a sync arrives before the bot
   adopts the session, so a code is never deleted mid-pair.
+
+## When WhatsApp refuses to link: `<failure reason="405">`
+
+Some hosts (most datacenter ranges) are refused for **new device linking**. The
+symptom is misleading: the socket upgrades normally (`101 Switching Protocols`)
+and the noise handshake completes, then the server sends
+
+```xml
+<failure reason="405" location="cln"/>
+```
+
+and Baileys reports `Connection Failure`. `location` varies between attempts
+(`cln`, `vll`, `odn`, `lla`) — it names the edge, not the cause.
+
+This is **not** a bot bug and not a version problem: stock Baileys 7 and
+`mzazibaileys` fail identically, as do every WhatsApp version string and every
+browser fingerprint. The fix is a different egress address:
+
+```ini
+# .env
+WA_PROXY=http://user:pass@host:port      # or socks5://host:port
+```
+
+`lib/wa-proxy.js` builds the agent and `lib/msg.js` applies it at the single
+point where every socket is created, so the main session, Telegram sessions and
+the pairing flow all inherit it. `HTTPS_PROXY` / `ALL_PROXY` / `SOCKS_PROXY` are
+accepted as fallbacks; `WA_PROXY_STRICT=1` refuses a direct connection when the
+proxy is configured but broken.
+
+Verify the routing without touching the real session:
+
+```bash
+node scripts/diag-connect.js            # reports the true close code
+WA_PROXY=http://127.0.0.1:9 node scripts/diag-connect.js   # must fail ECONNREFUSED
+```
+
+The second command failing against the proxy port is the proof that the tunnel
+is in the path; if it still returns `405`, the proxy's exit IP is refused too.
+
+## The bridge token is a credential
+
+`.bridge-token` used to be committed. It authenticates full control of the bot
+over REST/Socket.IO, so it is now git-ignored and removed from the repository;
+the bridge regenerates it (`0600`) on the next boot. Rotate any copy that was
+ever pushed.

@@ -63,3 +63,10 @@ Thumbs.db
 
 # Reproducible with npm install
 vendor/
+
+# Bridge control token. It authenticates REST/Socket.IO control of the bot, so it
+# must never be committed. The bridge regenerates it (mode 0600) when absent.
+.bridge-token
+
+# Throwaway credentials created by scripts/diag-connect.js
+.diag-auth/
